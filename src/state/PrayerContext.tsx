@@ -56,6 +56,7 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
   const settingsRef = useRef(settings);
   const completionsRef = useRef(completions);
   const syncingRef = useRef(false);
+  const syncAgainRef = useRef(false);
   settingsRef.current = settings;
   completionsRef.current = completions;
 
@@ -99,25 +100,31 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
 
   const syncNow = useCallback(async () => {
     const repo = repoRef.current;
-    if (!repo || syncingRef.current) return;
+    if (!repo) return;
+    if (syncingRef.current) {
+      syncAgainRef.current = true;
+      return;
+    }
     syncingRef.current = true;
     setSyncStatus('syncing');
     try {
-      let remote = await synchronizeCompletions(
-        settingsRef.current.deviceId,
-        Object.values(completionsRef.current),
-      );
-      if (!remote) {
-        setSyncStatus('offline');
-        return;
-      }
-      await applyMerged(remote);
-      const unsynced = Object.values(completionsRef.current).filter((record) => !record.synced);
-      if (unsynced.length > 0) {
-        remote = await synchronizeCompletions(settingsRef.current.deviceId, Object.values(completionsRef.current));
-        if (remote) await applyMerged(remote);
-      }
-      setSyncStatus(Object.values(completionsRef.current).some((record) => !record.synced) ? 'offline' : 'synced');
+      let passes = 0;
+      let pending = false;
+      do {
+        syncAgainRef.current = false;
+        const remote = await synchronizeCompletions(
+          settingsRef.current.deviceId,
+          Object.values(completionsRef.current),
+        );
+        if (!remote) {
+          setSyncStatus('offline');
+          return;
+        }
+        await applyMerged(remote);
+        passes += 1;
+        pending = Object.values(completionsRef.current).some((record) => !record.synced);
+      } while ((syncAgainRef.current || pending) && passes < 2);
+      setSyncStatus(pending ? 'offline' : 'synced');
     } finally {
       syncingRef.current = false;
     }
@@ -202,23 +209,28 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const repo = await openRepository();
-      if (cancelled) return;
-      repoRef.current = repo;
-      const loadedSettings = await repo.loadSettings();
-      const loadedCompletions = await repo.loadCompletions();
-      const loadedFavorites = await repo.loadFavorites();
-      if (cancelled) return;
-      settingsRef.current = loadedSettings;
-      setSettings(loadedSettings);
-      const mapped = Object.fromEntries(
-        loadedCompletions.map((record) => [recordKey(record.date, record.prayer), record]),
-      );
-      completionsRef.current = mapped;
-      setCompletions(mapped);
-      setFavorites(loadedFavorites);
-      setReady(true);
-      setLocationStatus(loadedSettings.lastLocation || loadedSettings.manualLocation ? 'ready' : 'loading');
+      try {
+        const repo = await openRepository();
+        if (cancelled) return;
+        repoRef.current = repo;
+        const loadedSettings = await repo.loadSettings();
+        const loadedCompletions = await repo.loadCompletions();
+        const loadedFavorites = await repo.loadFavorites();
+        if (cancelled) return;
+        settingsRef.current = loadedSettings;
+        setSettings(loadedSettings);
+        const mapped = Object.fromEntries(
+          loadedCompletions.map((record) => [recordKey(record.date, record.prayer), record]),
+        );
+        completionsRef.current = mapped;
+        setCompletions(mapped);
+        setFavorites(loadedFavorites);
+        setLocationStatus(loadedSettings.lastLocation || loadedSettings.manualLocation ? 'ready' : 'loading');
+      } catch (error) {
+        console.warn('Prayer records could not be opened.', error);
+      } finally {
+        if (!cancelled) setReady(true);
+      }
     })();
     return () => {
       cancelled = true;

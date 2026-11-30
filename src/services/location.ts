@@ -4,12 +4,16 @@ import type { GeoPoint } from '@/domain/settings';
 import { API_URL } from './config';
 
 export async function readDeviceLocation(): Promise<GeoPoint | null> {
-  const permission = await Location.requestForegroundPermissionsAsync();
-  if (permission.status !== 'granted') return null;
+  const permission = await withTimeout(Location.requestForegroundPermissionsAsync(), 8000);
+  if (!permission || permission.status !== 'granted') return null;
 
-  const position = await Location.getCurrentPositionAsync({
-    accuracy: Location.Accuracy.Balanced,
-  });
+  const position = await withTimeout(
+    Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+    }),
+    8000,
+  );
+  if (!position) return null;
   const lat = position.coords.latitude;
   const lng = position.coords.longitude;
   const label = await reverseLabel(lat, lng);
@@ -41,6 +45,22 @@ export async function reverseLabel(lat: number, lng: number): Promise<string> {
   }
 
   return `${lat.toFixed(2)}, ${lng.toFixed(2)}`;
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(null);
+      },
+    );
+  });
 }
 
 export interface PlaceSuggestion {
