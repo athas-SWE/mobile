@@ -81,10 +81,12 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={[styles.header, { paddingTop: insets.top + 18 }]}>
           <Text style={[styles.brand, { textAlign: rtl ? 'right' : 'left' }]}>{text.appName}</Text>
-          <Text style={[styles.greeting, { textAlign: rtl ? 'right' : 'left' }]}>{text.greeting}</Text>
+          <Text style={[styles.greeting, { textAlign: rtl ? 'right' : 'left' }]} numberOfLines={2}>
+            {text.greeting}
+          </Text>
           <View style={[styles.locationRow, { flexDirection: row }]}>
             <Ionicons name="location-sharp" size={14} color={colors.gold} />
-            <Text style={styles.location} numberOfLines={1}>
+            <Text style={styles.location} numberOfLines={1} ellipsizeMode="tail">
               {location?.label ?? (locationStatus === 'loading' ? text.findingLocation : text.locationNeeded)}
             </Text>
           </View>
@@ -97,7 +99,7 @@ export default function HomeScreen() {
               <Text testID="home-next-prayer" style={styles.nextName}>
                 {text.prayers[model.next.name]}
               </Text>
-              <Text testID="home-countdown" style={styles.clock}>
+              <Text testID="home-countdown" style={styles.clock} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
                 {formatClockParts(model.countdown)}
               </Text>
               <View style={styles.track}>
@@ -110,10 +112,11 @@ export default function HomeScreen() {
                     {formatPrayerTime(model.next.time, language)}
                   </Text>
                 </View>
-                <View style={[styles.meta, styles.metaEnd]}>
+                <View style={styles.meta}>
                   <Text style={[styles.metaLabel, { textAlign: rtl ? 'left' : 'right' }]}>{text.remaining}</Text>
                   <Text
                     testID="home-remaining"
+                    numberOfLines={2}
                     style={[styles.metaValue, { textAlign: rtl ? 'left' : 'right' }]}>
                     {formatRemaining(model.countdown, language)}
                   </Text>
@@ -124,7 +127,9 @@ export default function HomeScreen() {
             <View style={styles.emptyNext}>
               <Text style={styles.emptyTitle}>{text.locationNeeded}</Text>
               <Text style={styles.emptyBody}>{text.locationNeededBody}</Text>
-              <Pressable style={styles.emptyButton} onPress={() => router.push('/settings')}>
+              <Pressable
+                style={[styles.emptyButton, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]}
+                onPress={() => router.push('/settings')}>
                 <Text style={styles.emptyButtonText}>{text.chooseLocation}</Text>
               </Pressable>
             </View>
@@ -135,8 +140,10 @@ export default function HomeScreen() {
           {model ? (
             <>
               <View style={[styles.sectionHead, { flexDirection: row }]}>
-                <Text style={styles.sectionTitle}>{text.todaysSalah}</Text>
-                <Text testID="daily-progress" style={styles.sectionMeta}>
+                <Text style={styles.sectionTitle} numberOfLines={1}>
+                  {text.todaysSalah}
+                </Text>
+                <Text testID="daily-progress" style={styles.sectionMeta} numberOfLines={1}>
                   {text.ofFive(model.completed)} · {Math.round((model.completed / 5) * 100)}%
                 </Text>
               </View>
@@ -213,8 +220,10 @@ const styles = StyleSheet.create({
   },
   location: {
     flex: 1,
+    minWidth: 0,
     color: 'rgba(255,255,255,0.92)',
     fontSize: 15,
+    includeFontPadding: false,
   },
   date: {
     marginTop: 14,
@@ -246,12 +255,15 @@ const styles = StyleSheet.create({
   },
   clock: {
     marginTop: 2,
+    alignSelf: 'stretch',
+    textAlign: 'center',
     color: colors.white,
     fontSize: 52,
     lineHeight: 60,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
     letterSpacing: -1,
+    includeFontPadding: false,
   },
   track: {
     marginTop: 16,
@@ -271,10 +283,8 @@ const styles = StyleSheet.create({
   },
   meta: {
     flex: 1,
+    minWidth: 0,
     gap: 3,
-  },
-  metaEnd: {
-    alignItems: 'flex-end',
   },
   metaLabel: {
     color: 'rgba(255,255,255,0.6)',
@@ -305,7 +315,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   emptyButton: {
-    alignSelf: 'flex-start',
     marginTop: 4,
     backgroundColor: colors.gold,
     borderRadius: 999,
@@ -328,9 +337,11 @@ const styles = StyleSheet.create({
   sectionHead: {
     alignItems: 'baseline',
     justifyContent: 'space-between',
+    gap: 8,
     marginBottom: 8,
   },
   sectionTitle: {
+    flexShrink: 1,
     color: colors.muted,
     fontSize: 12,
     fontWeight: '700',
@@ -338,6 +349,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   sectionMeta: {
+    flexShrink: 0,
     color: colors.green,
     fontWeight: '700',
     fontSize: 13,

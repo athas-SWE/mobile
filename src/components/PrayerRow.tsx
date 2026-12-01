@@ -52,14 +52,20 @@ export function PrayerRow({
         <Ionicons name={ICONS[name]} size={20} color={highlighted ? colors.goldSoft : colors.green} />
       </View>
       <View style={styles.copy}>
-        <Text style={[styles.name, { color: ink, textAlign: align, fontFamily: serif }]}>{primary}</Text>
-        <Text style={[styles.secondary, { color: muted, textAlign: align }]}>
-          {secondary}
-          <Text style={{ color: statusColor }}>{`  ·  ${statusLabel(status, text)}`}</Text>
+        <Text style={[styles.name, { color: ink, textAlign: align, fontFamily: serif }]} numberOfLines={1}>
+          {primary}
         </Text>
+        <Text style={[styles.secondary, { color: muted, textAlign: align }]} numberOfLines={1}>
+          {secondary}
+        </Text>
+        {status !== 'completed' ? (
+          <Text style={[styles.status, { color: statusColor, textAlign: align }]}>{statusLabel(status, text)}</Text>
+        ) : null}
       </View>
       <View style={[styles.side, { alignItems: rtl ? 'flex-start' : 'flex-end' }]}>
-        <Text style={[styles.time, { color: highlighted ? colors.goldSoft : colors.ink }]}>{timeLabel}</Text>
+        <Text style={[styles.time, { color: highlighted ? colors.goldSoft : colors.ink }]} numberOfLines={1}>
+          {timeLabel}
+        </Text>
         {completed ? (
           <Pressable
             testID={`undo-${name}`}
@@ -76,7 +82,7 @@ export function PrayerRow({
             testID={`mark-${name}`}
             onPress={onMark}
             style={[styles.mark, highlighted && styles.markOnDark]}>
-            <Text style={[styles.markText, highlighted && styles.markTextOnDark]}>
+            <Text style={[styles.markText, highlighted && styles.markTextOnDark]} numberOfLines={1}>
               {status === 'pending' ? text.markDone : text.mark}
             </Text>
           </Pressable>
@@ -111,23 +117,32 @@ const styles = StyleSheet.create({
   },
   copy: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   name: {
     fontSize: 18,
+    includeFontPadding: false,
   },
   secondary: {
     fontSize: 13,
+    includeFontPadding: false,
+  },
+  status: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   side: {
     alignItems: 'flex-end',
     gap: 6,
-    minWidth: 92,
+    maxWidth: '46%',
+    flexShrink: 0,
   },
   time: {
     fontSize: 15,
     fontVariant: ['tabular-nums'],
     fontWeight: '600',
+    includeFontPadding: false,
   },
   check: {
     width: 28,
@@ -152,8 +167,9 @@ const styles = StyleSheet.create({
   mark: {
     backgroundColor: colors.green,
     borderRadius: 999,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     paddingVertical: 7,
+    maxWidth: '100%',
   },
   markOnDark: {
     backgroundColor: colors.gold,

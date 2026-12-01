@@ -64,8 +64,13 @@ export default function MosquesScreen() {
   const showApple = Platform.OS !== 'android';
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
+    <View style={styles.screen}>
       <StatusBar style="dark" />
+      <ScrollView
+        contentContainerStyle={[styles.page, { paddingTop: insets.top + 8 }]}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
         <Text style={[styles.title, { textAlign: rtl ? 'right' : 'left' }]}>{text.mosques}</Text>
         <View style={[styles.searchRow, { flexDirection: row }]}>
@@ -80,7 +85,9 @@ export default function MosquesScreen() {
             returnKeyType="search"
           />
           <Pressable testID="mosque-search-button" style={styles.searchButton} onPress={() => void load(query)}>
-            <Text style={styles.searchButtonText}>{text.search}</Text>
+            <Text style={styles.searchButtonText} numberOfLines={1}>
+              {text.search}
+            </Text>
           </Pressable>
         </View>
         <View style={[styles.filters, { flexDirection: row }]}>
@@ -94,21 +101,16 @@ export default function MosquesScreen() {
           />
           <Filter label={text.favourites} active={mode === 'saved'} onPress={() => setMode('saved')} />
         </View>
-        {result?.source === 'openstreetmap' && mode === 'nearby' ? (
-          <Text style={styles.sourceNote}>{text.mapSourceOsm}</Text>
-        ) : null}
       </View>
 
-      <View style={styles.map}>
-        <MosqueMap center={center} mosques={list} selectedId={selectedId} onSelect={setSelectedId} />
-        {loading ? (
-          <View style={styles.mapLoading}>
-            <ActivityIndicator color={colors.green} />
-          </View>
-        ) : null}
-      </View>
-
-      <ScrollView contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
+        <View style={styles.map}>
+          <MosqueMap center={center} mosques={list} selectedId={selectedId} onSelect={setSelectedId} />
+          {loading ? (
+            <View style={styles.mapLoading}>
+              <ActivityIndicator color={colors.green} />
+            </View>
+          ) : null}
+        </View>
         {locationStatus === 'denied' && !location ? <Text style={styles.hint}>{text.mosqueHint}</Text> : null}
         {error && mode === 'nearby' ? <Text style={styles.hint}>{error}</Text> : null}
         {list.map((mosque) => {
@@ -121,7 +123,9 @@ export default function MosquesScreen() {
                   <Ionicons name="business" size={18} color={colors.white} />
                 </View>
                 <View style={styles.cardCopy}>
-                  <Text style={[styles.name, { textAlign: rtl ? 'right' : 'left' }]}>{mosque.name}</Text>
+                  <Text style={[styles.name, { textAlign: rtl ? 'right' : 'left' }]} numberOfLines={2}>
+                    {mosque.name}
+                  </Text>
                   <Text style={[styles.address, { textAlign: rtl ? 'right' : 'left' }]} numberOfLines={2}>
                     {mosque.address}
                   </Text>
@@ -200,8 +204,12 @@ function NavButton({
 }) {
   return (
     <Pressable onPress={onPress} style={[styles.nav, primary && styles.navPrimary]}>
-      <Text style={[styles.navLabel, primary && styles.navLabelPrimary]}>{label}</Text>
-      <Text style={[styles.navAction, primary && styles.navActionPrimary]}>{action}</Text>
+      <Text style={[styles.navLabel, primary && styles.navLabelPrimary]} numberOfLines={1}>
+        {label}
+      </Text>
+      <Text style={[styles.navAction, primary && styles.navActionPrimary]} numberOfLines={1}>
+        {action}
+      </Text>
     </Pressable>
   );
 }
@@ -212,9 +220,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cream,
   },
   header: {
-    paddingHorizontal: 18,
     gap: 10,
-    paddingBottom: 10,
   },
   title: {
     fontFamily: serif,
@@ -238,9 +244,10 @@ const styles = StyleSheet.create({
   searchButton: {
     backgroundColor: colors.green,
     borderRadius: 14,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   searchButtonText: {
     color: colors.white,
@@ -273,9 +280,13 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 12,
   },
+  page: {
+    paddingHorizontal: 18,
+    paddingBottom: 32,
+    gap: 12,
+  },
   map: {
-    height: 230,
-    marginHorizontal: 18,
+    height: 220,
     borderRadius: 18,
     overflow: 'hidden',
     backgroundColor: colors.greenSoft,
@@ -321,6 +332,7 @@ const styles = StyleSheet.create({
   },
   cardCopy: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   name: {
@@ -351,6 +363,7 @@ const styles = StyleSheet.create({
   },
   nav: {
     flex: 1,
+    minWidth: 0,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: colors.line,

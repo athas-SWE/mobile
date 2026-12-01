@@ -70,7 +70,7 @@ export default function DayScreen() {
         <View style={styles.back} />
       </View>
       {valid ? (
-        <ScrollView contentContainerStyle={styles.scroll}>
+        <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]}>
           <Text style={styles.date}>{formatGregorian(parseDateKey(date), language)}</Text>
           <Text style={styles.hijri}>{formatHijri(parseDateKey(date), language)}</Text>
           {model ? (

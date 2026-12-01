@@ -13,7 +13,9 @@ export interface AppSettings {
   language: Language;
   notificationsEnabled: boolean;
   prayerNotifications: Record<PrayerName, boolean>;
+  /** One alarm this many minutes before each prayer. */
   notifyMinutesBefore: number;
+  reminderConfigured: boolean;
   useGps: boolean;
   manualLocation: GeoPoint | null;
   lastLocation: GeoPoint | null;
@@ -24,7 +26,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   calculationMethod: 'MuslimWorldLeague',
   madhab: 'shafi',
   language: 'en',
-  notificationsEnabled: false,
+  notificationsEnabled: true,
   prayerNotifications: {
     fajr: true,
     dhuhr: true,
@@ -32,7 +34,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
     maghrib: true,
     isha: true,
   },
-  notifyMinutesBefore: 0,
+  notifyMinutesBefore: 30,
+  reminderConfigured: false,
   useGps: true,
   manualLocation: null,
   lastLocation: null,
@@ -50,7 +53,7 @@ export function createDeviceId(): string {
 }
 
 export function normalizeSettings(raw: Partial<AppSettings> | null | undefined): AppSettings {
-  return {
+  const settings: AppSettings = {
     ...DEFAULT_SETTINGS,
     ...raw,
     prayerNotifications: {
@@ -59,4 +62,13 @@ export function normalizeSettings(raw: Partial<AppSettings> | null | undefined):
     },
     deviceId: raw?.deviceId || createDeviceId(),
   };
+
+  // Older installs saved the reminder as off. Arm one alarm, 30 minutes before each prayer.
+  if (!raw?.reminderConfigured) {
+    settings.notificationsEnabled = true;
+    settings.notifyMinutesBefore = 30;
+    settings.reminderConfigured = true;
+  }
+
+  return settings;
 }

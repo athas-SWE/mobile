@@ -10,7 +10,7 @@ import { ensureNotificationPermission } from '@/services/notifications';
 import { useLocale, usePrayer } from '@/state/PrayerContext';
 import { colors, serif } from '@/theme';
 
-const OFFSETS = [0, 5, 10, 15];
+const OFFSETS = [30, 15, 10, 5, 0];
 
 const PRESET_CITIES = [
   { id: 'makkah', label: 'Makkah', lat: 21.4225, lng: 39.8262 },
@@ -60,7 +60,11 @@ export default function SettingsScreen() {
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
       <StatusBar style="dark" />
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        showsVerticalScrollIndicator={false}>
         <Text style={[styles.title, { textAlign: rtl ? 'right' : 'left' }]}>{text.settings}</Text>
 
         <Section title={text.language}>
@@ -96,7 +100,10 @@ export default function SettingsScreen() {
               </Pressable>
             ))}
           </View>
-          <Pressable testID="use-gps" style={styles.secondaryButton} onPress={() => void refreshGps()}>
+          <Pressable
+            testID="use-gps"
+            style={[styles.secondaryButton, { alignSelf: rtl ? 'flex-end' : 'flex-start' }]}
+            onPress={() => void refreshGps()}>
             <Ionicons name="navigate" size={16} color={colors.green} />
             <Text style={styles.secondaryButtonText}>{text.clearCity}</Text>
           </Pressable>
@@ -233,7 +240,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Segment({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.segmentItem, active && styles.segmentActive]}>
-      <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{label}</Text>
+      <Text style={[styles.segmentText, active && styles.segmentTextActive]} numberOfLines={1} adjustsFontSizeToFit>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -325,7 +334,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   secondaryButton: {
-    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
@@ -381,6 +389,7 @@ const styles = StyleSheet.create({
   choiceSelected: {},
   choiceText: {
     flex: 1,
+    minWidth: 0,
     color: colors.ink,
     fontSize: 15,
   },

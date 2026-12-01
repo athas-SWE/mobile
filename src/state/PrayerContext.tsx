@@ -213,8 +213,9 @@ export function PrayerProvider({ children }: { children: React.ReactNode }) {
         const repo = await openRepository();
         if (cancelled) return;
         repoRef.current = repo;
-        const loadedSettings = await repo.loadSettings();
-        const loadedCompletions = await repo.loadCompletions();
+      const loadedSettings = await repo.loadSettings();
+      await repo.saveSettings(loadedSettings);
+      const loadedCompletions = await repo.loadCompletions();
         const loadedFavorites = await repo.loadFavorites();
         if (cancelled) return;
         settingsRef.current = loadedSettings;

@@ -35,14 +35,18 @@ export default function CalendarScreen() {
           <Pressable
             testID="calendar-prev"
             onPress={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
-            style={styles.chevron}>
+            style={styles.chevron}
+            hitSlop={6}>
             <Ionicons name={rtl ? 'chevron-forward' : 'chevron-back'} size={20} color={colors.green} />
           </Pressable>
-          <Text style={styles.month}>{formatMonthYear(cursor, language)}</Text>
+          <Text style={styles.month} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+            {formatMonthYear(cursor, language)}
+          </Text>
           <Pressable
             testID="calendar-next"
             onPress={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
-            style={styles.chevron}>
+            style={styles.chevron}
+            hitSlop={6}>
             <Ionicons name={rtl ? 'chevron-back' : 'chevron-forward'} size={20} color={colors.green} />
           </Pressable>
         </View>
@@ -54,9 +58,10 @@ export default function CalendarScreen() {
           <Stat testID="month-percent" value={`${stats.percent}%`} label={text.completionStat} gold />
         </View>
 
+        <View style={styles.board}>
         <View style={[styles.weekdays, { flexDirection: row }]}>
           {text.weekdays.map((day) => (
-            <Text key={day} style={styles.weekday}>
+            <Text key={day} style={styles.weekday} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
               {day}
             </Text>
           ))}
@@ -90,6 +95,7 @@ export default function CalendarScreen() {
             );
           })}
         </View>
+        </View>
 
         <View style={[styles.legend, { flexDirection: row }]}>
           <Legend color={colors.green} label={text.legendDone} />
@@ -108,7 +114,9 @@ function Stat({ value, label, gold, testID }: { value: string; label: string; go
       <Text testID={testID} style={[styles.statValue, gold && styles.statGold]}>
         {value}
       </Text>
-      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        {label}
+      </Text>
     </View>
   );
 }
@@ -157,14 +165,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   month: {
+    flex: 1,
+    minWidth: 0,
+    textAlign: 'center',
     fontFamily: serif,
-    fontSize: 30,
+    fontSize: 28,
     color: colors.ink,
+    includeFontPadding: false,
   },
   chevron: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
@@ -202,6 +214,8 @@ const styles = StyleSheet.create({
   statLabel: {
     color: colors.muted,
     fontSize: 12,
+    textAlign: 'center',
+    includeFontPadding: false,
   },
   weekdays: {
     flexDirection: 'row',
@@ -218,10 +232,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
+  board: {
+    backgroundColor: colors.card,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.line,
+    padding: 10,
+    paddingBottom: 12,
+  },
   cellSlot: {
     width: `${100 / 7}%`,
-    aspectRatio: 1,
-    padding: 3,
+    height: 44,
+    padding: 2,
   },
   cell: {
     flex: 1,
@@ -244,13 +266,15 @@ const styles = StyleSheet.create({
   legend: {
     marginTop: 16,
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 10,
     justifyContent: 'center',
+    rowGap: 8,
   },
   legendItem: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    maxWidth: '48%',
   },
   swatch: {
     width: 12,

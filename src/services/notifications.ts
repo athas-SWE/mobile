@@ -42,17 +42,25 @@ export async function schedulePrayerNotifications(input: {
   try {
     ensureHandler();
     if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('prayer-times', {
-        name: 'Prayer times',
-        importance: Notifications.AndroidImportance.HIGH,
+      await Notifications.setNotificationChannelAsync('prayer-alarm', {
+        name: 'Prayer alarm',
+        importance: Notifications.AndroidImportance.MAX,
+        sound: 'default',
+        vibrationPattern: [0, 500, 200, 500, 200, 800],
+        enableVibrate: true,
+        lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+        audioAttributes: {
+          usage: Notifications.AndroidAudioUsage.ALARM,
+          contentType: Notifications.AndroidAudioContentType.SONIFICATION,
+        },
       });
     }
 
     await Notifications.cancelAllScheduledNotificationsAsync();
     if (!input.enabled) return;
 
-    const permission = await Notifications.getPermissionsAsync();
-    if (permission.status !== 'granted') return;
+    const granted = await ensureNotificationPermission();
+    if (!granted) return;
 
     const text = copy[input.language];
     const now = Date.now();
@@ -71,11 +79,15 @@ export async function schedulePrayerNotifications(input: {
               input.minutesBefore > 0
                 ? text.notificationSoon(prayerName, input.minutesBefore)
                 : text.notificationNow(prayerName),
-            data: { prayer: prayer.name, date: day.dateKey, kind: 'reminder' },
+            sound: 'defaultRingtone',
+            priority: Notifications.AndroidNotificationPriority.MAX,
+            vibrate: [0, 500, 200, 500, 200, 800],
+            data: { prayer: prayer.name, date: day.dateKey, kind: 'alarm' },
           },
           trigger: {
             type: Notifications.SchedulableTriggerInputTypes.DATE,
             date: when,
+            channelId: 'prayer-alarm',
           },
         });
       }
